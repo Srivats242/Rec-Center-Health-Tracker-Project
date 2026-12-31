@@ -1,6 +1,68 @@
 # CS1530 - Rec Center Health Tracker
 
-A full-stack web application that helps University of Pittsburgh students track their workouts, meals, and health goals. Students log in via Pitt SSO and can record fitness activity, meals, and set personal health goals.
+A full-stack web application that helps University of Pittsburgh students track their workouts, meals, and health goals. The demo simulates Pitt sign-in, saves workouts and meals, and validates goal submissions.
+
+## Contribution and scope
+
+This is Srivats Pulumati’s fork of [ndokaman/CS1530-PROJECT](https://github.com/ndokaman/CS1530-PROJECT). Srivats implemented the [gateway and ping endpoint](https://github.com/Srivats242/Rec-Center-Health-Tracker-Project/commit/e4da6ef), [goal submission, validation middleware and error handler](https://github.com/Srivats242/Rec-Center-Health-Tracker-Project/commit/a8da8ae), and [error documentation](docs/api-errors.md). Other team members built the client, authentication stub, workout service and meal service. The integration tests below extend the fork.
+
+| Demo sign-in | Dashboard | Protected workout form |
+| --- | --- | --- |
+| ![Local sign-in](docs/screenshots/login.png) | ![Demo student dashboard](docs/screenshots/dashboard.png) | ![Workout form](docs/screenshots/workout.png) |
+
+## Try the gateway locally
+
+Run `npm ci` in `backend`, leave `DATABASE_URL` unset for an in-memory demo and run `npm start`. In a second terminal run `npm ci` and `npm run dev` from `frontend`. Use fictional inputs. The callback accepts a mock code and issues a JWT. The form only checks that both fields are filled. It does not authenticate with the university. The debug student list is public in this prototype. Do not expose this server or use real health data.
+
+```powershell
+$base = "http://localhost:3000"
+$session = Invoke-RestMethod "$base/auth/pitt/callback?code=demo&username=alex"
+$headers = @{Authorization = "Bearer $($session.accessToken)"}
+$entry = @{date="2025-04-08"; type="Cardio"; exercise="Rowing"; duration=20; intensity="Medium"}
+Invoke-RestMethod "$base/workouts" -Method Post -Headers $headers -ContentType "application/json" -Body ($entry | ConvertTo-Json)
+Invoke-RestMethod "$base/workouts" -Headers $headers
+```
+
+| Route | Request and behavior |
+|---|---|
+| GET /auth/pitt/callback | `code` required, `username` optional. Returns `accessToken` and `user` or 400. |
+| GET /workouts | Bearer token required. Returns the subject’s workouts under `data`. |
+| POST /workouts | Body as above, positive numeric duration. Returns 201 or 400. |
+| POST /meals | `date`, `mealType`, `name` required. Optional calories and macros. Returns 201 or 400. |
+| POST /goals | `type` and `target` required. Returns 201 with submitted data or 400 with missing fields. |
+
+Protected routes return 401 for absent, invalid or expired tokens. The gateway supplies ownership from the signed subject. A second login with another username cannot list the first username’s workouts. The mock callback permits arbitrary usernames, so this isolation depends on simulated identities.
+
+### Demo database
+
+```mermaid
+erDiagram
+    students ||--o{ workouts : logs
+    students ||--o{ meals : records
+    students {
+      int id PK
+      text pitt_sub UK
+      text username
+    }
+    workouts {
+      int id PK
+      text user_id
+      date date
+      int duration
+    }
+    meals {
+      int id PK
+      text user_id
+      date date
+      text meal_type
+    }
+```
+
+[Demo schema](backend/db/demo-schema.sql) uses logical joins from `user_id` to `pitt_sub`. The service implements these relationships without database foreign keys. The separate migration schema below describes a broader design.
+
+### Test evidence
+
+Run `npm test -- --runInBand --coverage` from `backend`. Local result across three suites was **10 tests passed**, 74.50% statement coverage and 73.43% branch coverage. [Integration tests](backend/gateway/session.integration.test.js) use Supertest through Express and pg-mem, including login, missing credentials, malformed requests, persistence and owner isolation. A real PostgreSQL server and university identity provider were outside this run.
 
 ---
 
@@ -11,7 +73,7 @@ A full-stack web application that helps University of Pittsburgh students track 
 | Frontend | React + Vite + Tailwind CSS |
 | Backend | Node.js + Express |
 | Database | PostgreSQL |
-| Auth | Pitt SSO (OAuth 2.0) + JWT |
+| Auth | Simulated Pitt sign-in + signed JWT |
 | Deployment | Render (backend + DB) + Vercel (frontend) |
 | Version Control | GitHub |
 
@@ -35,7 +97,7 @@ Validates that required fields are present in request bodies before processing. 
 Creates a new health goal for the authenticated user. Requires a valid JWT Bearer token and a request body with `type` and `target` fields. Returns 201 on success.
 
 **GET /goals**
-Retrieves all goals for the authenticated user. Requires a valid JWT Bearer token.
+Returns an empty placeholder list after JWT verification. Goal submissions are validated and echoed without persistence.
 
 **GET /db-ping**
 Verifies the backend is successfully connected to the PostgreSQL database. Returns the current server time if connected.
@@ -56,7 +118,7 @@ Retrieves all workout entries for the authenticated user from the database.
 Logs a new meal entry for the authenticated user. Connects to PostgreSQL and returns 201 on success.
 
 **GET /meals**
-Retrieves all meal entries for the authenticated user from the database.
+Returns an empty placeholder list. POST /meals stores rows, but the listing route is unfinished.
 
 ---
 
