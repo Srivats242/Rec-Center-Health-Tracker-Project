@@ -4,7 +4,7 @@ A full-stack web application that helps University of Pittsburgh students track 
 
 ## Contribution and scope
 
-This is Srivats Pulumati’s fork of [ndokaman/CS1530-PROJECT](https://github.com/ndokaman/CS1530-PROJECT). Srivats implemented the [gateway and ping endpoint](https://github.com/Srivats242/Rec-Center-Health-Tracker-Project/commit/e4da6ef), [goal submission, validation middleware and error handler](https://github.com/Srivats242/Rec-Center-Health-Tracker-Project/commit/a8da8ae), and [error documentation](docs/api-errors.md). Other team members built the client, authentication stub, workout service and meal service. The integration tests below extend the fork.
+This is my fork of [ndokaman/CS1530-PROJECT](https://github.com/ndokaman/CS1530-PROJECT). I implemented the [gateway and ping endpoint](https://github.com/Srivats242/Rec-Center-Health-Tracker-Project/commit/e4da6ef), [goal submission, validation middleware and error handler](https://github.com/Srivats242/Rec-Center-Health-Tracker-Project/commit/a8da8ae), and [error documentation](docs/api-errors.md). Other team members built the client, authentication stub, workout service and meal service. The integration tests below extend the fork.
 
 | Demo sign-in | Dashboard | Protected workout form |
 | --- | --- | --- |
