@@ -1,8 +1,10 @@
 # CS1530 - Rec Center Health Tracker
 
-**[Open the live demo](https://srivats242.github.io/Rec-Center-Health-Tracker-Project/)** · No sign-in required
+**[Live demo on Render](https://rec-center-health-tracker-project.onrender.com/)** · [GitHub Pages backup](https://srivats242.github.io/Rec-Center-Health-Tracker-Project/) · No sign-in required
 
-Choose **Log Workout**, enter a fictional exercise and duration, and save. The React demo starts with a 25-minute walk. **Reset demo** restores the sample. This guest version stores workouts in the current tab only. It has no login or shared database. Run the local project below for the API, simulated authentication, meals and goals. To rebuild the guest version, run `npm ci` and `npm run build:demo` in `frontend`.
+Choose **Log Workout**, enter a fictional activity and save. Scroll down to add a lunch and a goal. The Express API gives each visitor a separate signed guest session and stores records in temporary PostgreSQL. Use fictional values only. Sessions expire after an hour. Reset starts a new session. A restart clears the database. The cloud service excludes the classroom login and student directory. The backup supports workouts in the current tab.
+
+Render can take about a minute to start after inactivity. The Dockerfile runs the cloud version. Demo data resets when the container restarts.
 
 A full-stack web application that helps University of Pittsburgh students track their workouts, meals, and health goals. The demo simulates Pitt sign-in, saves workouts and meals, and validates goal submissions.
 

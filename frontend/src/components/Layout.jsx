@@ -54,8 +54,8 @@ export default function Layout() {
         </div>
       </header>
       <main className="max-w-6xl mx-auto px-4 py-8">
-        {['cloud','demo'].includes(import.meta.env.MODE) && <p className="mb-5 text-blue-900">Guest demo · Use fictional data only. Workouts stay in this tab. Reset demo clears your entries.</p>}
-        {import.meta.env.MODE === 'cloud' && <p className="mb-5 text-blue-900">Temporary server demo · Use fictional entries only. Sessions expire after one hour or a restart. Reset starts a new session.</p>}
+        {import.meta.env.MODE === 'demo' && <p className="mb-5 text-blue-900">Guest demo · Use fictional data only. Workouts stay in this tab. Reset demo clears your entries.</p>}
+        {import.meta.env.MODE === 'cloud' && <p className="mb-5 text-blue-900">Use fictional entries only. This demo stores entries on the server for about one hour. Reset starts a separate guest session. A restart clears the database.</p>}
         <Outlet />
       </main>
     </div>
