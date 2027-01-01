@@ -1,5 +1,16 @@
 import { getToken } from './auth.js';
 
+let pending;
+async function guest(){
+ const existing=sessionStorage.getItem('rec-cloud');
+ if(existing)return existing;
+ pending ??= fetch('/guest',{method:'POST'}).then(async r=>{
+  if(!r.ok) throw Error('Unable to start guest session.');
+  const {token}=await r.json();
+  sessionStorage.setItem('rec-cloud',token);return token
+ }).finally(()=>{pending=null});
+ return pending;
+}
 async function request(path, { method = 'GET', body, auth = true } = {}) {
   if (import.meta.env.MODE === 'demo') {
     if (path === '/db-ping') return { guest: true };
@@ -15,7 +26,8 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
     return { data };
   }
   const headers = { 'Content-Type': 'application/json' };
-  if (auth) {
+  if (import.meta.env.MODE === 'cloud') headers.Authorization='Bearer '+await guest();
+  else if (auth) {
     const token = getToken();
     if (token) headers.Authorization = `Bearer ${token}`;
   }
@@ -29,6 +41,7 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
   const text = await res.text();
   const data = text ? JSON.parse(text) : null;
 
+  if(res.status===401 && import.meta.env.MODE==='cloud')sessionStorage.removeItem('rec-cloud');
   if (!res.ok) {
     const error = new Error(data?.message || `Request failed (${res.status})`);
     error.status = res.status;

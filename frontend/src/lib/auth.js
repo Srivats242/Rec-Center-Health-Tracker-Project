@@ -6,7 +6,7 @@ export function getToken() {
 }
 
 export function getUser() {
-  if (import.meta.env.MODE === 'demo') return {username:'Guest'};
+  if (['cloud','demo'].includes(import.meta.env.MODE)) return {username:'Guest'};
   const raw = localStorage.getItem(USER_KEY);
   try {
     return raw ? JSON.parse(raw) : null;
@@ -26,5 +26,5 @@ export function clearSession() {
 }
 
 export function isAuthenticated() {
-  return import.meta.env.MODE === 'demo' || Boolean(getToken());
+  return ['cloud','demo'].includes(import.meta.env.MODE) || Boolean(getToken());
 }

@@ -6,8 +6,8 @@ export default function Layout() {
   const user = getUser();
 
   function handleLogout() {
-    if (import.meta.env.MODE === 'demo') {
-      sessionStorage.removeItem('pitt-fitness-demo-v1');
+    if (['cloud','demo'].includes(import.meta.env.MODE)) {
+      sessionStorage.removeItem('pitt-fitness-demo-v1'); sessionStorage.removeItem('rec-cloud');
       window.location.hash = '/dashboard';
       window.location.reload();
       return;
@@ -48,13 +48,14 @@ export default function Layout() {
               onClick={handleLogout}
               className="px-3 py-1.5 text-sm rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100"
             >
-              {import.meta.env.MODE === 'demo' ? 'Reset demo' : 'Log out'}
+              {['cloud','demo'].includes(import.meta.env.MODE) ? 'Reset demo' : 'Log out'}
             </button>
           </div>
         </div>
       </header>
       <main className="max-w-6xl mx-auto px-4 py-8">
-        {import.meta.env.MODE === 'demo' && <p className="mb-5 text-blue-900">Guest demo · Use fictional data only. Workouts stay in this tab. Reset demo clears your entries.</p>}
+        {['cloud','demo'].includes(import.meta.env.MODE) && <p className="mb-5 text-blue-900">Guest demo · Use fictional data only. Workouts stay in this tab. Reset demo clears your entries.</p>}
+        {import.meta.env.MODE === 'cloud' && <p className="mb-5 text-blue-900">Temporary server demo · Use fictional entries only. Sessions expire after one hour or a restart. Reset starts a new session.</p>}
         <Outlet />
       </main>
     </div>

@@ -3,12 +3,11 @@ const MealService = require('./service');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  res.status(200).json({
-    message: 'Authenticated meals route',
-    user: req.user,
-    data: [],
-  });
+router.get('/', async (req,res,next)=>{
+  try{
+    const rows=await require('../db/pool').query('SELECT name, calories, meal_type, date FROM meals WHERE user_id=$1 ORDER BY id DESC LIMIT 100',[req.user.sub]);
+    res.json({message:'Authenticated meals route',user:req.user,data:rows.rows});
+  }catch(e){next(e)}
 });
 
 router.post('/', async (req, res) => {

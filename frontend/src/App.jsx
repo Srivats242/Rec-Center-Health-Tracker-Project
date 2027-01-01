@@ -8,7 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={import.meta.env.MODE === "demo" ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/login" element={['cloud','demo'].includes(import.meta.env.MODE) ? <Navigate to="/dashboard" replace /> : <Login />} />
       <Route
         element={
           <ProtectedRoute>

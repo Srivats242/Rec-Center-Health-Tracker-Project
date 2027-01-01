@@ -1,3 +1,4 @@
+import Extras from './Extras';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getUser } from '../lib/auth.js';
@@ -176,6 +177,7 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      {import.meta.env.MODE === 'cloud' && <><Extras kind="meals"/><Extras kind="goals"/></>}
     </div>
   );
 }

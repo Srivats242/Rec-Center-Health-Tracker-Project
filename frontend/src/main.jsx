@@ -4,7 +4,7 @@ import { BrowserRouter, HashRouter } from 'react-router-dom';
 import App from './App.jsx';
 import './index.css';
 
-const Router = import.meta.env.MODE === 'demo' ? HashRouter : BrowserRouter;
+const Router = ['cloud','demo'].includes(import.meta.env.MODE) ? HashRouter : BrowserRouter;
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Router>
