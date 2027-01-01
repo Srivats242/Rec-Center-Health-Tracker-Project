@@ -6,6 +6,12 @@ export default function Layout() {
   const user = getUser();
 
   function handleLogout() {
+    if (import.meta.env.MODE === 'demo') {
+      sessionStorage.removeItem('pitt-fitness-demo-v1');
+      window.location.hash = '/dashboard';
+      window.location.reload();
+      return;
+    }
     clearSession();
     navigate('/login', { replace: true });
   }
@@ -20,8 +26,8 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-6">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap gap-2 items-center justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-lg font-bold text-blue-700">Pitt Fitness</h1>
             <nav className="flex items-center gap-2">
               <NavLink to="/dashboard" className={navLinkClass}>
@@ -42,12 +48,13 @@ export default function Layout() {
               onClick={handleLogout}
               className="px-3 py-1.5 text-sm rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100"
             >
-              Log out
+              {import.meta.env.MODE === 'demo' ? 'Reset demo' : 'Log out'}
             </button>
           </div>
         </div>
       </header>
       <main className="max-w-6xl mx-auto px-4 py-8">
+        {import.meta.env.MODE === 'demo' && <p className="mb-5 text-blue-900">Guest demo · Use fictional data only. Workouts stay in this tab. Reset demo clears your entries.</p>}
         <Outlet />
       </main>
     </div>

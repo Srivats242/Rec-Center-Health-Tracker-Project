@@ -84,7 +84,7 @@ export default function Dashboard() {
       >
         {!dbStatus.checked && 'Checking backend connection…'}
         {dbStatus.checked && dbStatus.ok && (
-          <>Backend + database online. Server time: {dbStatus.time}</>
+          dbStatus.guest ? 'Try logging a workout, then check the updated minutes below.' : <>Backend + database online. Server time: {dbStatus.time}</>
         )}
         {dbStatus.checked && !dbStatus.ok && (
           <>Backend offline: {dbStatus.error}</>

@@ -16,7 +16,7 @@ const INTENSITIES = ['Low', 'Moderate', 'High'];
 
 export default function WorkoutLog() {
   const navigate = useNavigate();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   const [form, setForm] = useState({
     date: today,
